@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>2026 九合一票數查詢</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 版面：頂部固定的查詢列（縣市／類別／選區／搜尋），下方一張可左右捲動的候選人表 */
+:root{
+  --bg:#f7f8fb; --surface:#ffffff; --fg:#1b2333; --mute:#5b6478; --line:#d9dee8; --accent:#2b4c8c; --accent-fg:#ffffff;
+  --win:#b3141b; --lose:#8a92a3; --cut:#b3141b; --cutd:#d9731f;
+  --p-kmt:#c9ddf3; --p-dpp:#cdebd2; --p-tpp:#bfe6e6; --p-npp:#fbe7a8; --p-ind:#e6e8ec; --p-oth:#f6d2bd;
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161f; --surface:#1a1f2b; --fg:#e7eaf1; --mute:#9aa3b5; --line:#2e3545; --accent:#7ea2e6; --accent-fg:#0f1420;
+  --win:#ff7a7a; --lose:#7d8597; --cut:#ff7a7a; --cutd:#f0a050;
+  --p-kmt:#22395c; --p-dpp:#1f4630; --p-tpp:#174545; --p-npp:#54461a; --p-ind:#2f3441; --p-oth:#55311f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161f; --surface:#1a1f2b; --fg:#e7eaf1; --mute:#9aa3b5; --line:#2e3545; --accent:#7ea2e6; --accent-fg:#0f1420;
+  --win:#ff7a7a; --lose:#7d8597; --cut:#ff7a7a; --cutd:#f0a050;
+  --p-kmt:#22395c; --p-dpp:#1f4630; --p-tpp:#174545; --p-npp:#54461a; --p-ind:#2f3441; --p-oth:#55311f; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--font);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 24px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px 10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+h1{margin:0;font-size:1.25rem;letter-spacing:.02em;text-wrap:balance}
+.meta{font-size:.8rem;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.ctl select,.ctl input{font:inherit;font-size:.95rem;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);min-width:0}
+.ctl input{flex:1 1 180px}
+.ctl select:focus-visible,.ctl input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;font-size:.75rem;align-items:center}
+.chip{padding:2px 8px;border-radius:4px;color:var(--fg)}
+.key{display:inline-flex;align-items:center;gap:4px;color:var(--mute)}
+.key i{display:inline-block;width:22px;border-top:3px solid var(--cut)} .key i.d{border-top-style:dashed;border-color:var(--cutd)}
+.cnt{font-size:.85rem;color:var(--mute);margin:10px 0 6px}
+.wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums;width:100%}
+th{background:var(--accent);color:var(--accent-fg);padding:7px 8px;white-space:nowrap;text-align:left;font-weight:600}
+td{border-bottom:1px solid var(--line);padding:5px 8px;white-space:nowrap}
+td.n{text-align:right} td.win{color:var(--win);font-weight:700} td.lose{color:var(--lose)}
+tr.sep td{border-top:2px solid var(--accent)}
+tr.cut td{border-bottom:3px solid var(--cut)} tr.cutd td{border-bottom:3px dashed var(--cutd)}
+.p-kmt{background:var(--p-kmt)}.p-dpp{background:var(--p-dpp)}.p-tpp{background:var(--p-tpp)}.p-npp{background:var(--p-npp)}.p-ind{background:var(--p-ind)}.p-oth{background:var(--p-oth)}
+tr.ttl td{border:none;font-weight:700;font-size:.95rem;padding-top:16px}
+tr.hd td{font-weight:700}
+.note{font-size:.8rem;color:var(--mute);margin-top:12px;max-width:65ch}
+@media (max-width:700px){ .hide-sm{display:none} h1{font-size:1.1rem} }
+</style>
+</head>
+<body>
+<header>
+  <h1>2026 九合一票數查詢</h1>
+  <div class="meta">中選會資料最晚 2026-11-28 22:07，部分選區開票中，非中選會正式公告</div>
+  <div class="ctl">
+    <select id="county" aria-label="縣市"></select>
+    <select id="lv" aria-label="選舉類別"></select>
+    <select id="zn" aria-label="選區" hidden></select>
+    <input id="q" type="search" placeholder="搜尋候選人、黨派、地名" aria-label="搜尋">
+  </div>
+  <div class="legend" id="legend"></div>
+</header>
+<div class="cnt" id="cnt">載入資料中…</div>
+<div class="wrap"><table id="t"></table></div>
+<p class="note">「當選／落選」是依中選會開票數推算：該區開完才判定，依名次與應選名額，並套用婦女保障名額；開票中只標「暫時領先」。紅實線是當選與落選的分界，橘虛線是開票中暫時的分界。得票率＝得票 ÷ 該區所有候選人得票合計。資料來源：中選會開票網站（經 FrontierLab 彙整）、TVBS 開票中心。最後結果以中選會公告為準。</p>
+<script>
+const PC={"中國國民黨":"p-kmt","民主進步黨":"p-dpp","台灣民眾黨":"p-tpp","時代力量":"p-npp","無黨籍及未經政黨推薦":"p-ind"};
+const pcls=p=>p?(PC[p]||"p-oth"):"";
+const HIDE_SM=new Set(["應選","婦女保障","號次","性別","TVBS當選註記","開票狀態"]);
+const LIM=1500;let S=[],cur=1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>typeof v==='number'&&Number.isInteger(v)&&Math.abs(v)>=1000?v.toLocaleString():v;
+$('legend').innerHTML=Object.entries(PC).map(([k,c])=>`<span class="chip ${c}">${k==='無黨籍及未經政黨推薦'?'無黨籍':k}</span>`).join('')+
+ '<span class="chip p-oth">其他政黨</span><span class="key"><i></i>當選分界</span><span class="key"><i class="d"></i>開票中分界</span>';
+function zkey(r){return r[1]?(r[0]==='縣市議員'?r[1]+'　'+r[2]:r[2]+' '+r[1]):String(r[2])}
+function save(){try{localStorage.setItem('vote2026',JSON.stringify({c:cur,l:$('lv').value,z:$('zn').value}))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem('vote2026')||'null')}catch(e){return null}}
+function fillCounty(){$('county').innerHTML=S.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');$('county').value=cur}
+function fillLv(keep){const s=S[cur];const o=s.raw?[]:[...new Set(s.rows.map(r=>r[0]))];
+ $('lv').innerHTML='<option value="">全部類別</option>'+o.map(x=>`<option>${esc(x)}</option>`).join('');$('lv').hidden=!o.length;
+ if(keep&&o.includes(keep))$('lv').value=keep}
+function fillZn(keep){const s=S[cur];const lv=$('lv').value;const zn=$('zn');
+ if(s.raw){zn.hidden=true;zn.innerHTML='';return}
+ const src=lv||'縣市議員';const o=[...new Set(s.rows.filter(r=>r[0]===src).map(zkey))];
+ if(o.length<2){zn.hidden=true;zn.innerHTML='';return}
+ const lab=!lv?'議員選區：請選擇':(lv==='縣市議員'?'全部議員選區':(lv==='村里長'?'全部村里':'全部'));
+ zn.innerHTML=`<option value="">${lab}</option>`+o.map(x=>`<option>${esc(x)}</option>`).join('');zn.hidden=false;
+ if(keep&&o.includes(keep))zn.value=keep}
+function render(){const s=S[cur];const t=$('t');$('q').hidden=!!s.raw;
+ if(s.raw){let h='',ch=null;for(const r of s.rows){
+   if(r[0]==='層級／縣市'){ch=r;h+='<tr class="hd">'+r.map(x=>`<td class="${pcls(x in PC?x:(x==='其他政黨'?'x':''))}">${esc(x==='無黨籍及未經政黨推薦'?'無黨籍':x)}</td>`).join('')+'</tr>';continue}
+   if(r.slice(1).every(x=>x==='')){h+=`<tr class="ttl"><td colspan="10">${esc(r[0])}</td></tr>`;ch=null;continue}
+   h+='<tr>'+r.map((v,j)=>{const p=ch&&j>=1&&j<=6?(ch[j] in PC?PC[ch[j]]:'p-oth'):'';return `<td class="${typeof v==='number'?'n ':''}${p}">${esc(fmt(v))}</td>`}).join('')+'</tr>'}
+  t.innerHTML=h;$('cnt').textContent='各層級已定席次（只算已開完的選區）';return}
+ const H=s.header,pi=H.indexOf('黨派'),ni=H.indexOf('候選人'),wi=H.indexOf('當選／落選'),si=H.indexOf('開票狀態');
+ const lv=$('lv').value,zv=$('zn').value,q=$('q').value.trim();
+ let rows=s.rows;if(lv)rows=rows.filter(r=>r[0]===lv);if(zv)rows=rows.filter(r=>zkey(r)===zv);
+ if(q){const ks=q.split(/\s+/);rows=rows.filter(r=>{const x=r.join(' ');return ks.every(k=>x.includes(k))})}
+ $('cnt').textContent=`${s.name}　${rows.length.toLocaleString()} 位候選人`+(rows.length>LIM?`（先顯示 ${LIM} 位，請選類別或選區）`:'');
+ const shown=rows.slice(0,LIM),gk=r=>r[0]+'|'+zkey(r),lastWin={},lastIdx={};
+ shown.forEach((r,i)=>{const k=gk(r);lastIdx[k]=i;const w=r[wi];if(typeof w==='string'&&(w.startsWith('當選')||w.startsWith('暫時領先')))lastWin[k]=i});
+ const off=new Set();if(lv)off.add(0);if(zv){off.add(1);off.add(2)}const vis=H.map((x,j)=>!off.has(j));
+ const hc=H.map(x=>HIDE_SM.has(x)?' class="hide-sm"':'');
+ let h='<thead><tr>'+H.map((x,j)=>vis[j]?'':'').join('')+H.map((x,j)=>!vis[j]?'':`<th${hc[j]}>${esc(x==='選舉名稱／選區範圍'?'名稱／範圍':x)}</th>`).join('')+'</tr></thead><tbody>';
+ let pk=null;shown.forEach((r,i)=>{const k=gk(r);let cls=k!==pk?'sep':'';pk=k;
+  if(lastWin[k]===i&&lastIdx[k]!==i)cls+=r[si]==='已開完'?' cut':' cutd';h+=`<tr class="${cls}">`;
+  r.forEach((v,j)=>{if(!vis[j])return;let c=[];if(typeof v==='number')c.push('n');if(HIDE_SM.has(H[j]))c.push('hide-sm');
+   if((j===pi||j===ni)&&r[pi])c.push(pcls(r[pi]));
+   if(typeof v==='string'){if(v.startsWith('當選'))c.push('win');else if(v==='落選')c.push('lose')}
+   const val=j===pi&&v==='無黨籍及未經政黨推薦'?'無黨籍':v;
+   h+=`<td class="${c.join(' ')}">${esc(fmt(val))}</td>`});h+='</tr>'});
+ t.innerHTML=h+'</tbody>'}
+$('county').addEventListener('change',()=>{cur=+$('county').value;$('q').value='';fillLv();fillZn();render();save()});
+$('lv').addEventListener('change',()=>{fillZn();render();save()});
+$('zn').addEventListener('change',()=>{if(!$('lv').value&&$('zn').value){const v=$('zn').value;$('lv').value='縣市議員';fillZn(v)}render();save()});
+$('q').addEventListener('input',render);
+fetch('data.json').then(r=>r.json()).then(d=>{S=d;const st=load();
+ if(st&&S[st.c])cur=st.c;fillCounty();fillLv(st&&st.l);fillZn(st&&st.z);render()})
+ .catch(()=>{$('cnt').textContent='資料載入失敗，請重新整理頁面。'});
+</script>
+</body>
+</html>
