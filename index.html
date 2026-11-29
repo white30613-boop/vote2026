@@ -54,7 +54,7 @@ tr.hd td{font-weight:700}
 <body>
 <header>
   <h1>2026 九合一票數查詢</h1>
-  <div class="meta">中選會資料最晚 2026-11-28 23:41，部分選區開票中，非中選會正式公告</div>
+  <div class="meta">中選會資料最晚 2026-11-29 00:21，部分選區開票中，非中選會正式公告</div>
   <div class="ctl">
     <select id="county" aria-label="縣市"></select>
     <select id="lv" aria-label="選舉類別"></select>
@@ -65,7 +65,7 @@ tr.hd td{font-weight:700}
 </header>
 <div class="cnt" id="cnt">載入資料中…</div>
 <div class="wrap"><table id="t"></table></div>
-<p class="note">「當選／落選」是依中選會開票數推算：該區開完才判定，依名次與應選名額，並套用婦女保障名額；開票中只標「暫時領先」。紅實線是當選與落選的分界，橘虛線是開票中暫時的分界。得票率＝得票 ÷ 該區所有候選人得票合計。資料來源：中選會開票網站（經 FrontierLab 彙整）、TVBS 開票中心。最後結果以中選會公告為準。</p>
+<p class="note">「當選／落選」是依中選會開票數推算：該區開完才判定，依名次與應選名額，並套用婦女保障名額；開票中只標「暫時領先」。紅實線是當選與落選的分界，橘虛線是開票中暫時的分界。得票率＝得票 ÷ 該區所有候選人得票合計。資料來源：中選會開票網站（經 FrontierLab 彙整；FrontierLab 於 11/28 23:45 後停止，之後的選區直接取自中選會官網 vote.cec.gov.tw，並以官方 ◎ 當選註記為準）、TVBS 開票中心。最後結果以中選會公告為準。</p>
 <script>
 const PC={"中國國民黨":"p-kmt","民主進步黨":"p-dpp","台灣民眾黨":"p-tpp","時代力量":"p-npp","無黨籍及未經政黨推薦":"p-ind"};
 const pcls=p=>p?(PC[p]||"p-oth"):"";
